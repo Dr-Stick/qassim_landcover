@@ -7,7 +7,14 @@ authors = [
     { name = "suhail aftab", email = "github@sohailoo.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "numpy>=2.5.5",
+    "optuna>=5.1.0",
+    "pandas>=3.1.2",
+    "scikit-learn>=1.10.0",
+    "skops>=0.16.0",
+    "torch>=2.16.0",
+]
 
 [project.scripts]
 qassim-nn = "qassim_nn:main"
@@ -15,3 +22,8 @@ qassim-nn = "qassim_nn:main"
 [build-system]
 requires = ["uv_build>=0.14.0,<0.15.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
