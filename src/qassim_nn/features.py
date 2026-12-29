@@ -35,7 +35,7 @@ def add_indices(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def aspect_to_sin_cos(angles) -> np.ndarray:
-    radians = np.deg2rad(np.ararray(angles, dtype=float))
+    radians = np.deg2rad(np.asarray(angles, dtype=float))
     return np.column_stack([np.sin(radians).ravel(), np.cos(radians).ravel()])
 
 
@@ -51,9 +51,12 @@ def make_preprocessor() -> Pipeline:
     """Indices -> impute (+ missing indicators) -> standardise; aspect as sin/cos; SCL one-hot."""
     columns = ColumnTransformer(
         [
-            "num",
-            make_pipeline(
-                SimpleImputer(strategy="median", add_indicator=True), StandardScaler()
+            (
+                "num",
+                make_pipeline(
+                    SimpleImputer(strategy="median", add_indicator=True), StandardScaler()
+                ),
+                NUMERIC_COLUMNS,
             ),
             (
                 "aspect",
