@@ -112,3 +112,44 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--name", default="baseline")
     args = parser.parse_args()
+    cfg = load_config(args.config)
+    X_fit, y_fit, X_val, y_val, classes = development_arrays(cfg)
+    run_dir = Path("runs") / f"{args.name}-seed{args.seed}"
+    run_dir.mkdir(parents=True, exist_ok=True)
+    (run_dir / "config.json").write_text(
+        json.dumps({**cfg, "seed": args.seed}, indent=2)
+    )
+    print(
+        f"fit {X_fit.shape} | val {X_val.shape} |{len(classes)} classes | logging to {run_dir}"
+    )
+    start = time.time()
+    _, history, best = train_model(
+        X_fit,
+        y_fit,
+        X_val,
+        y_val,
+        n_classes=len(classes),
+        model_cfg=cfg["model"],
+        train_cfg=cfg["train"],
+        seed=args.seed,
+        log_file=run_dir / "metrics.jsonl",
+    )
+    for row in history:
+        if row["epoch"] % 10 == 0 or row["epoch"] == best["epoch"]:
+            mark = " <- best" if row["epoch"] == best["epoch"] else ""
+            print(
+                f"epoch {row['epoch']:3d} train_loss {row['train_loss']:.3f} val_loss {row['val_loss']:.3f}"
+                f" val_f1{row['val_f1']:.3f}{mark}"
+            )
+    summary = {
+        "best_val_f1": round(best["val_f1"], 4),
+        "best_epoch": best["epoch"],
+        "epochs_run": len(history),
+        "seconds": round(time.time() - start, 1),
+    }
+    (run_dir / "summary.json").write_text(json.dumps(summary, indent=2))
+    print(summary)
+
+
+if __name__ == "__main__":
+    main()
