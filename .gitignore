@@ -6,5 +6,6 @@ dist/
 wheels/
 *.egg-info
 runs/*
+models/*
 # Virtual environments
 .venv
